@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nomination de chaque diplôme</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #0f4c28 0%, #1a5c38 100%);
+            min-height: 100vh;
+        }
+
+        /* Snowflakes */
+        .snowflake {
+            position: fixed;
+            color: white;
+            font-size: 1.5rem;
+            opacity: 0.7;
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #8B0000 0%, #a01010 100%);
+            color: #FFD700;
+            padding: 2rem 0;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #0f4c28 0%, #1a5c38 100%);
+            color: white;
+            padding: 80px 2rem 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease 0.2s backwards;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Sections */
+        section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Cards Grid for Home */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 3px solid #FFD700;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #8B0000, #FFD700, #0f4c28);
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.4);
+        }
+
+        .card h3 {
+            color: #8B0000;
+            font-size: 1.6rem;
+            text-align: center;
+        }
+
+        .card p {
+            text-align: center;
+            color: #666;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Detail Page */
+        .detail-page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #FFD700;
+            color: #0f4c28;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #FFA500;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .detail-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 4px solid #FFD700;
+        }
+
+        .detail-card h2 {
+            color: #8B0000;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #FFD700;
+        }
+
+        .names-list {
+            list-style: none;
+            margin-top: 2rem;
+        }
+
+        .names-list li {
+            background: #f9f9f9;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            border-left: 5px solid #0f4c28;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .names-list li:nth-child(1) { animation-delay: 0.1s; }
+        .names-list li:nth-child(2) { animation-delay: 0.2s; }
+        .names-list li:nth-child(3) { animation-delay: 0.3s; }
+        .names-list li:nth-child(4) { animation-delay: 0.4s; }
+        .names-list li:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .names-list li:hover {
+            background: #e8f5e9;
+            transform: translateX(10px);
+        }
+
+        .names-list li.winner {
+            background: linear-gradient(135deg, #0f4c28 0%, #1a7a3e 100%);
+            color: white;
+            font-weight: bold;
+            border-left: 5px solid #FFD700;
+            box-shadow: 0 6px 20px rgba(15, 76, 40, 0.5);
+            animation: slideIn 0.5s ease forwards, glow 2s ease-in-out infinite;
+            font-size: 1.3rem;
+        }
+
+        .names-list li.winner::after {
+            content: ' 🏆';
+            float: right;
+            font-size: 1.5rem;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 6px 20px rgba(15, 76, 40, 0.5);
+            }
+            50% {
+                box-shadow: 0 6px 30px rgba(255, 215, 0, 0.7);
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: #8B0000;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div id="snowflakes"></div>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo" onclick="showPage('home')">🎄 Nomination de chaque diplôme 🎁</div>
+        </nav>
+    </header>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <section class="hero">
+            <h1>Cérémonie de Noël 2025</h1>
+            <p>Les nominations aux prix de fin d'année</p>
+        </section>
+
+        <section>
+            <div class="cards-grid">
+                <div class="card" onclick="showPage('renne-express')">
+                    <h3>🐇 Renne Express du Traîneau</h3>
+                    <p>Cliquez pour découvrir les nominations</p>
+                </div>
+
+                <div class="card" onclick="showPage('buche-cuisson')">
+                    <h3>🐢 Bûche en Fin de Cuisson</h3>
+                    <p>Cliquez pour découvrir les nominations</p>
+                </div>
+
+                <div class="card" onclick="showPage('clown-reveillon')">
+                    <h3>🤡 Clown du Réveillon</h3>
+                    <p>Cliquez pour découvrir les nominations</p>
+                </div>
+
+                <div class="card" onclick="showPage('star-traineau')">
+                    <h3>📸 La Star du Traîneau</h3>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">(toujours dans l'objectif)</p>
+                    <p>Cliquez pour découvrir les nominations</p>
+                </div>
+
+                <div class="card" onclick="showPage('etoile-noel')">
+                    <h3>🌟 Prix de l'Étoile de Noël</h3>
+                    <p>Cliquez pour découvrir les nominations</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- DETAIL PAGES -->
+    <div id="renne-express" class="page">
+        <section class="detail-page">
+            <a href="#" class="back-btn" onclick="showPage('home'); return false;">← Retour</a>
+            <div class="detail-card">
+                <h2>🐇 Renne Express du Traîneau</h2>
+                <ul class="names-list" id="renne-express-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <div id="buche-cuisson" class="page">
+        <section class="detail-page">
+            <a href="#" class="back-btn" onclick="showPage('home'); return false;">← Retour</a>
+            <div class="detail-card">
+                <h2>🐢 Bûche en Fin de Cuisson</h2>
+                <ul class="names-list" id="buche-cuisson-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <div id="clown-reveillon" class="page">
+        <section class="detail-page">
+            <a href="#" class="back-btn" onclick="showPage('home'); return false;">← Retour</a>
+            <div class="detail-card">
+                <h2>🤡 Clown du Réveillon</h2>
+                <ul class="names-list" id="clown-reveillon-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <div id="star-traineau" class="page">
+        <section class="detail-page">
+            <a href="#" class="back-btn" onclick="showPage('home'); return false;">← Retour</a>
+            <div class="detail-card">
+                <h2>📸 La Star du Traîneau</h2>
+                <p style="text-align: center; color: #666; margin-bottom: 1rem;">(toujours dans l'objectif)</p>
+                <ul class="names-list" id="star-traineau-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <div id="etoile-noel" class="page">
+        <section class="detail-page">
+            <a href="#" class="back-btn" onclick="showPage('home'); return false;">← Retour</a>
+            <div class="detail-card">
+                <h2>🌟 Prix de l'Étoile de Noël</h2>
+                <ul class="names-list" id="etoile-noel-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>🎅 Joyeuses Fêtes 2025 🎄</p>
+    </footer>
+
+    <script>
+        // Data structure for nominations
+        const nominations = {
+            'renne-express': [],
+            'buche-cuisson': [],
+            'clown-reveillon': [],
+            'star-traineau': [],
+            'etoile-noel': []
+        };
+
+        // Create snowflakes
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakes = ['❄', '❅', '❆', '✻'];
+            for (let i = 0; i < 20; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                container.appendChild(snowflake);
+            }
+        }
+
+        createSnowflakes();
+
+        // Show page
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            // Load names if detail page
+            if (pageId !== 'home') {
+                loadNames(pageId);
+            }
+        }
+
+        // Add names to a category (with winner name)
+        function setNominations(category, names, winnerName) {
+            nominations[category] = names.map(name => ({
+                name: name,
+                isWinner: name === winnerName
+            })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+        }
+
+        // Load and display names
+        function loadNames(category) {
+            const listId = category + '-list';
+            const list = document.getElementById(listId);
+            list.innerHTML = '';
+
+            const categoryNominations = nominations[category];
+            
+            if (categoryNominations.length === 0) {
+                list.innerHTML = '<li style="text-align: center; border: none; color: #999;">Aucune nomination pour le moment</li>';
+                return;
+            }
+
+            categoryNominations.forEach((nominee, index) => {
+                const li = document.createElement('li');
+                li.textContent = nominee.name;
+                if (nominee.isWinner) {
+                    li.classList.add('winner');
+                }
+                list.appendChild(li);
+            });
+        }
+// Example usage - vous me direz les noms à ajouter:
+        // setNominations('renne-express', ['Alice', 'Bob', 'Charlie', 'David', 'Emma'], 'Alice');
+
+// AJOUTEZ VOS NOMS ICI :
+
+        // 🐇 Renne Express du Traîneau
+        //setNominations('renne-express', ['Ael', 'Lucie', 'Laura', 'Catherine', 'Sebastien'], 'Lucie');
+
+        // 🐢 Bûche en Fin de Cuisson
+        //setNominations('buche-cuisson', ['PRÉNOM1', 'PRÉNOM2', 'PRÉNOM3', 'PRÉNOM4', 'PRÉNOM5'], 'GAGNANT');
+
+        // 🤡 Clown du Réveillon
+        //setNominations('clown-reveillon', ['PRÉNOM1', 'PRÉNOM2', 'PRÉNOM3', 'PRÉNOM4', 'PRÉNOM5'], 'GAGNANT');
+
+        // 📸 La Star du Traîneau
+        //setNominations('star-traineau', ['PRÉNOM1', 'PRÉNOM2', 'PRÉNOM3', 'PRÉNOM4', 'PRÉNOM5'], 'GAGNANT');
+
+        // 🌟 Prix de l'Étoile de Noël
+        //setNominations('etoile-noel', ['PRÉNOM1', 'PRÉNOM2', 'PRÉNOM3', 'PRÉNOM4', 'PRÉNOM5'], 'GAGNANT');
+    </script>
+</body>
+</html>
+
